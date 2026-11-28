@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use App\Models\Post;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -15,7 +16,32 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // admin & editor boleh create post
+        Gate::define('create-post', function ($user) {
+            return $user->role == 'editor' || $user->role == 'admin';
+        });
+
+        // read detail: admin semua, editor hanya miliknya
+        Gate::define('show-post', function ($user, $post) {
+            if ($user->role == 'admin') {
+                return true;
+            } else if ($user->role == 'editor') {
+                return $post->user_id == $user->id;
+            } else {
+                return false;
+            }
+        });
+
+        // delete: admin semua, editor hanya miliknya
+        Gate::define('delete-post', function ($user, $post) {
+            if ($user->role == 'admin') {
+                return true;
+            } else if ($user->role == 'editor') {
+                return $post->user_id == $user->id;
+            } else {
+                return false;
+            }
+        });
     }
 
     /**
